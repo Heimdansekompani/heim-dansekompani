@@ -9,6 +9,9 @@ import { isSafeHref } from "@/lib/rich-text-constants";
 // own "use client" boundary, so they break when rendered straight from a
 // Server Component — this wrapper is the client boundary instead.
 export function PersonCard({ person }: { person: PersonEntry }) {
+  // Empty or unsafe URLs (half-filled rows in the editor) are skipped.
+  const links = person.socialLinks.filter((link) => isSafeHref(link.url));
+
   return (
     <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-10">
       <div
@@ -40,15 +43,21 @@ export function PersonCard({ person }: { person: PersonEntry }) {
             {person.bio}
           </p>
         )}
-        {person.socialLink && isSafeHref(person.socialLink.url) && (
-          <a
-            href={person.socialLink.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-3 inline-block font-serif text-sm text-white/70 underline underline-offset-2 hover:text-white"
-          >
-            {person.socialLink.label || person.socialLink.url}
-          </a>
+        {links.length > 0 && (
+          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+            {links.map((link, index) => (
+              <li key={index}>
+                <a
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-serif text-sm text-white/70 underline underline-offset-2 hover:text-white"
+                >
+                  {link.label || link.url}
+                </a>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </div>

@@ -7,7 +7,11 @@ import { Search } from "lucide-react";
 import { db } from "@/lib/firebase";
 import { useCurrentAdmin } from "@/hooks/use-current-admin";
 import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard";
-import { createEmptyPerson, type PersonEntry } from "@/lib/person";
+import {
+  createEmptyPerson,
+  normalizePeople,
+  type PersonEntry,
+} from "@/lib/person";
 import { requestRevalidate } from "@/lib/revalidate-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,7 +35,7 @@ export default function AdminPersonerPage() {
       doc(db, "settings", "personer"),
       (snapshot) => {
         const data = snapshot.data();
-        const loaded = Array.isArray(data?.people) ? data.people : [];
+        const loaded = normalizePeople(data?.people);
         setPeople(loaded);
         setSavedSnapshot(JSON.stringify(loaded));
         setLoading(false);

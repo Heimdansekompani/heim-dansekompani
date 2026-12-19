@@ -3,7 +3,7 @@ import { unstable_cache } from "next/cache";
 import { doc, getDoc } from "firebase/firestore";
 
 import { db } from "@/lib/firebase";
-import type { PersonEntry } from "@/lib/person";
+import { normalizePeople, type PersonEntry } from "@/lib/person";
 import { AdminEditLink } from "@/components/admin-edit-link";
 import { PersonCard } from "@/components/person-card";
 import { Reveal } from "@/components/reveal";
@@ -23,7 +23,7 @@ const getPeople = unstable_cache(
   async (): Promise<PersonEntry[]> => {
     const snapshot = await getDoc(doc(db, "settings", "personer"));
     const data = snapshot.data();
-    return Array.isArray(data?.people) ? data.people : [];
+    return normalizePeople(data?.people);
   },
   ["personer-content"],
   { tags: ["personer-content"], revalidate: 300 },

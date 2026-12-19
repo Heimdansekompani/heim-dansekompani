@@ -59,7 +59,7 @@ export function AdminNav() {
           straight out (and drops any unsaved edits). */}
       <AlertDialog>
         <AlertDialogTrigger
-          render={<Button type="button" variant="ghost" size="sm" />}
+          render={<Button type="button" variant="destructive" size="sm" />}
         >
           Logg ut
         </AlertDialogTrigger>

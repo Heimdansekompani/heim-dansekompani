@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ArrowDown, ArrowUp, ChevronRight, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronRight,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { CldImage, CldUploadWidget } from "next-cloudinary";
 
 import { Button } from "@/components/ui/button";
@@ -81,7 +87,17 @@ export function PersonEditor({
   onMoveUp,
   onMoveDown,
 }: PersonEditorProps) {
-  const hasSocialLink = person.socialLink !== null;
+  function updateLink(
+    linkIndex: number,
+    patch: Partial<PersonEntry["socialLinks"][number]>,
+  ) {
+    onChange({
+      ...person,
+      socialLinks: person.socialLinks.map((link, i) =>
+        i === linkIndex ? { ...link, ...patch } : link,
+      ),
+    });
+  }
 
   // The Cloudinary upload widget is created once and keeps calling whichever
   // onSuccess closure existed at that moment, ignoring later re-renders — so
@@ -266,63 +282,60 @@ export function PersonEditor({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between">
-                <Label>Sosial lenke (valgfritt)</Label>
-                {hasSocialLink ? (
-                  <button
-                    type="button"
-                    onClick={() => onChange({ ...person, socialLink: null })}
-                    className="cursor-pointer text-xs text-white/50 hover:text-white"
-                  >
-                    Fjern lenke
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onChange({
-                        ...person,
-                        socialLink: { label: "", url: "" },
-                      })
-                    }
-                    className="cursor-pointer text-xs text-white/50 hover:text-white"
-                  >
-                    Legg til lenke
-                  </button>
-                )}
-              </div>
-              {hasSocialLink && person.socialLink && (
-                <div className="flex flex-wrap gap-2">
+              <Label>Lenker (valgfritt)</Label>
+              {person.socialLinks.map((link, linkIndex) => (
+                <div key={linkIndex} className="flex flex-wrap gap-2">
                   <Input
-                    value={person.socialLink.label}
+                    value={link.label}
                     onChange={(event) =>
-                      onChange({
-                        ...person,
-                        socialLink: {
-                          ...person.socialLink!,
-                          label: event.target.value,
-                        },
-                      })
+                      updateLink(linkIndex, { label: event.target.value })
                     }
                     placeholder="F.eks. Instagram"
+                    aria-label={`Lenketekst ${linkIndex + 1}`}
                     className="max-w-40"
                   />
                   <Input
-                    value={person.socialLink.url}
+                    value={link.url}
                     onChange={(event) =>
-                      onChange({
-                        ...person,
-                        socialLink: {
-                          ...person.socialLink!,
-                          url: event.target.value,
-                        },
-                      })
+                      updateLink(linkIndex, { url: event.target.value })
                     }
                     placeholder="https://…"
-                    className="flex-1"
+                    aria-label={`Lenkeadresse ${linkIndex + 1}`}
+                    className="min-w-48 flex-1"
                   />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Fjern lenke ${linkIndex + 1}`}
+                    onClick={() =>
+                      onChange({
+                        ...person,
+                        socialLinks: person.socialLinks.filter(
+                          (_, i) => i !== linkIndex,
+                        ),
+                      })
+                    }
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
                 </div>
-              )}
+              ))}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="self-start"
+                onClick={() =>
+                  onChange({
+                    ...person,
+                    socialLinks: [...person.socialLinks, { label: "", url: "" }],
+                  })
+                }
+              >
+                <Plus className="h-4 w-4" />
+                Legg til lenke
+              </Button>
             </div>
           </div>
         </div>
