@@ -9,6 +9,7 @@ import {
   isSafeHref,
   isValidHexColor,
 } from "@/lib/rich-text-constants";
+import { mergeBrokenParagraphs } from "@/lib/rich-text-normalize";
 import { cn } from "@/lib/utils";
 
 /**
@@ -28,7 +29,7 @@ export function RenderRichText({
 
   return (
     <div className={cn("font-serif leading-relaxed text-white/80", className)}>
-      {renderNode(content, "root")}
+      {renderNode(mergeBrokenParagraphs(content), "root")}
     </div>
   );
 }
