@@ -823,6 +823,7 @@ export function ProjectForm({ mode, slug, initialProject }: ProjectFormProps) {
           sections={sections}
           pageBackground={pageBackground}
           title={title || "Uten tittel"}
+          titleClassName="underline underline-offset-8"
           subtitle={
             eventDate
               ? new Date(eventDate).toLocaleDateString("nb-NO", {

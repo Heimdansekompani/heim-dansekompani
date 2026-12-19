@@ -18,6 +18,9 @@ interface SectionPreviewProps {
   sections: ProjectSectionData[];
   pageBackground: string | null;
   title: string;
+  // Extra classes on the h1, to mirror the hosting page (the project page
+  // underlines its title).
+  titleClassName?: string;
   subtitle?: string;
   // Typography wrapper passed through to SectionList, so the preview
   // matches the hosting public page exactly (the om page sets one).
@@ -40,6 +43,7 @@ export function SectionPreview({
   sections,
   pageBackground,
   title,
+  titleClassName,
   subtitle,
   contentClassName,
   registrationOpen,
@@ -121,19 +125,31 @@ export function SectionPreview({
         </div>
       </div>
 
+      {/* 390px = current iPhone width (12–16); box-content keeps the
+          border outside it so the content area is exactly a phone wide.
+          The @container makes the header below reflow with the pane —
+          the public pages use viewport sm: variants there, which would
+          never fire inside this narrow pane on a desktop screen. */}
       <div
         className={cn(
-          mode === "mobile" && "mx-auto w-[375px] border-x border-white/15",
+          "@container",
+          mode === "mobile" &&
+            "mx-auto box-content w-[390px] border-x border-white/15",
         )}
       >
         <div
           style={
             pageBackground ? { backgroundColor: pageBackground } : undefined
           }
-          className="min-h-dvh pb-20"
+          className="min-h-dvh py-20 @2xl:py-28"
         >
-          <div className="mx-auto max-w-6xl px-6 pt-20">
-            <h1 className="font-serif text-3xl font-semibold tracking-[0.15em] sm:text-4xl">
+          <div className="mx-auto max-w-6xl px-6">
+            <h1
+              className={cn(
+                "font-serif text-3xl font-semibold tracking-[0.15em] @2xl:text-4xl",
+                titleClassName,
+              )}
+            >
               {title}
             </h1>
             {subtitle && (
