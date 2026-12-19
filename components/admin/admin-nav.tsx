@@ -6,6 +6,17 @@ import { signOut } from "firebase/auth";
 
 import { auth } from "@/lib/firebase";
 import { useCurrentAdmin } from "@/hooks/use-current-admin";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -44,9 +55,29 @@ export function AdminNav() {
             );
           })}
       </ul>
-      <Button variant="ghost" size="sm" onClick={() => signOut(auth)}>
-        Logg ut
-      </Button>
+      {/* Confirmed, since an accidental tap on mobile otherwise logs you
+          straight out (and drops any unsaved edits). */}
+      <AlertDialog>
+        <AlertDialogTrigger
+          render={<Button type="button" variant="ghost" size="sm" />}
+        >
+          Logg ut
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Logge ut?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Endringer som ikke er lagret, går tapt.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Avbryt</AlertDialogCancel>
+            <AlertDialogAction onClick={() => signOut(auth)}>
+              Logg ut
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
